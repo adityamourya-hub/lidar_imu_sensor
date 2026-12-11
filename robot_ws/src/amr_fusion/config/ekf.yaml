@@ -1,0 +1,115 @@
+# robot_localization EKF: wheel odometry + IMU + LiDAR scan-matching -> /odometry/filtered
+# and the odom -> base_footprint TF. ROS 2 Jazzy.
+#
+# The 15-element *_config vectors are always in this order:
+#   [ x,  y,  z,  roll, pitch, yaw,
+#    vx, vy, vz, vroll, vpitch, vyaw,
+#    ax, ay, az ]
+#
+# Design rules used here:
+#  * Fuse each quantity from the sensor that measures it best, and never fuse the same
+#    information twice from one sensor (e.g. wheel pose AND wheel twist are the same data;
+#    fusing both double-counts it).
+#  * Wheels -> body velocities only (vx, vy=0, vyaw). Their integrated pose drifts without bound.
+#  * IMU gyro -> vyaw. A gyro does not care whether the wheels slipped. That is the key to slip.
+#  * LiDAR scan matching (rf2o) -> x, y, yaw in DIFFERENTIAL mode: consecutive poses are turned
+#    into velocities, so the filter never jumps when rf2o's own absolute pose has drifted.
+#  * Each sensor's covariance (R) is set explicitly upstream (slip injector / covariance_relay).
+#    The filter is only as good as those numbers.
+
+ekf_filter_node:
+  ros__parameters:
+    use_sim_time: true
+    frequency: 50.0
+    sensor_timeout: 0.1
+    two_d_mode: true                  # planar robot: z, roll, pitch, and their rates forced to 0
+    transform_time_offset: 0.0
+    transform_timeout: 0.0
+    print_diagnostics: true
+    debug: false
+    publish_tf: true                  # EKF owns odom -> base_footprint (DiffDrive TF not bridged)
+    publish_acceleration: false
+    permit_corrected_publication: false
+
+    map_frame: map
+    odom_frame: odom
+    base_link_frame: base_footprint
+    world_frame: odom                 # continuous, drift-accumulating local frame
+
+    # ---------------- Wheel odometry (from wheel_slip_injector) ----------------
+    odom0: /wheel/odom
+    odom0_config: [false, false, false,
+                   false, false, false,
+                   true,  true,  false,
+                   false, false, true,
+                   false, false, false]
+    odom0_queue_size: 10
+    odom0_differential: false
+    odom0_relative: false
+    # Mahalanobis gate (in sigmas). A slip burst makes the wheel twist disagree with
+    # what the gyro and LiDAR say; past 4 sigma the measurement is dropped.
+    # Too tight -> after a long slip the filter can lock out wheels entirely. Watch diagnostics.
+    odom0_twist_rejection_threshold: 4.0
+
+    # ---------------- LiDAR scan-matching odometry (rf2o via covariance_relay) ----------------
+    odom1: /scan_odom
+    odom1_config: [true,  true,  false,
+                   false, false, true,
+                   false, false, false,
+                   false, false, false,
+                   false, false, false]
+    odom1_queue_size: 10
+    odom1_differential: true
+    odom1_relative: false
+    odom1_pose_rejection_threshold: 5.0
+
+    # ---------------- IMU (via covariance_relay) ----------------
+    imu0: /imu/data
+    imu0_config: [false, false, false,
+                  false, false, false,
+                  false, false, false,
+                  false, false, true,
+                  false, false, false]
+    imu0_queue_size: 20
+    imu0_differential: false
+    imu0_relative: false
+    imu0_remove_gravitational_acceleration: true
+    # Experiment in replay: turn on ax (index 12). It can help during hard braking but a
+    # 0.01 m/s^2 accelerometer bias integrates into a velocity error. Compare ATE with the bag.
+
+    # ---------------- Process noise Q (how much we trust the constant-velocity model) -----------
+    # Starting point = upstream defaults. Raise vx / vyaw entries if the filter lags real
+    # accelerations; lower them if /odometry/filtered is jittery.
+    process_noise_covariance: [
+        0.05,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,
+         0.0,   0.05,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,
+         0.0,    0.0,   0.06,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,
+         0.0,    0.0,    0.0,   0.03,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,
+         0.0,    0.0,    0.0,    0.0,   0.03,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,
+         0.0,    0.0,    0.0,    0.0,    0.0,   0.06,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,
+         0.0,    0.0,    0.0,    0.0,    0.0,    0.0,  0.025,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,
+         0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,  0.025,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,
+         0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,   0.04,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,
+         0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,   0.01,    0.0,    0.0,    0.0,    0.0,    0.0,
+         0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,   0.01,    0.0,    0.0,    0.0,    0.0,
+         0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,   0.02,    0.0,    0.0,    0.0,
+         0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,   0.01,    0.0,    0.0,
+         0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,   0.01,    0.0,
+         0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,  0.015]
+
+    initial_estimate_covariance: [
+       0.001,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,
+         0.0,  0.001,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,
+         0.0,    0.0,  0.001,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,
+         0.0,    0.0,    0.0,  0.001,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,
+         0.0,    0.0,    0.0,    0.0,  0.001,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,
+         0.0,    0.0,    0.0,    0.0,    0.0,  0.001,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,
+         0.0,    0.0,    0.0,    0.0,    0.0,    0.0,  0.001,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,
+         0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,  0.001,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,
+         0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,  0.001,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,
+         0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,  0.001,    0.0,    0.0,    0.0,    0.0,    0.0,
+         0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,  0.001,    0.0,    0.0,    0.0,    0.0,
+         0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,  0.001,    0.0,    0.0,    0.0,
+         0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,  0.001,    0.0,    0.0,
+         0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,  0.001,    0.0,
+         0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,    0.0,  0.001]
