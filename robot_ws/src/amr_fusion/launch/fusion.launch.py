@@ -1,4 +1,4 @@
-"""Project 2: LiDAR-IMU-wheel EKF fusion with injected wheel slip.
+"""LiDAR-IMU-wheel EKF fusion with injected wheel slip.
 
     ros2 launch amr_fusion fusion.launch.py                       # slip ON, drive pattern, no recording
     ros2 launch amr_fusion fusion.launch.py record:=true run_name:=slip_01

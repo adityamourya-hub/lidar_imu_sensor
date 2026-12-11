@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Project 2 dependencies on top of the base workstation.
+# Dependencies on top of the base workstation setup.
 set -euo pipefail
 cd "$(dirname "$0")/../robot_ws"
 sudo apt install -y ros-jazzy-robot-localization ros-jazzy-ros-gz ros-jazzy-xacro \

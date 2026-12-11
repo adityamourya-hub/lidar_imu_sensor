@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Project 2 terminal layout (tmux). RViz2/PlotJuggler/rqt_plot open as their own windows.
+# Terminal layout (tmux). RViz2/PlotJuggler/rqt_plot open as their own windows.
 #   window "sim"   : Gazebo + slip injector + rf2o + EKF + drive pattern
 #   window "watch" : EKF output | diagnostics (rejected measurements) | slip flag
 #   window "plots" : PlotJuggler (live) and rqt_plot of wheel vs fused vs ground-truth x
