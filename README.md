@@ -6,7 +6,45 @@ Everything runs in Gazebo simulation with a simulated slip injector, so the "whe
 
 **Stack:** ROS 2 Jazzy · robot_localization (EKF) · TF2 · rf2o_laser_odometry · rosbag2 (MCAP) · PlotJuggler · Python.
 
-![Workstation screen](docs/screen_layout.png)
+## Demo: wheels slip, the fused estimate holds
+
+![Fusion run](docs/demo/fusion_run.gif)
+
+This is a real run of `demo/fusion_sim.py` (2026-12-12), an **offline 2D Python simulation,
+not Gazebo**. The repo's own `SlipModel` corrupts the wheel odometry (6 bursts, gain 1.6,
+0.25 rad/s fake yaw), the motion is `drive_pattern.py`'s 3-lap rectangle, and every
+trajectory is scored by the repo's `drift_metrics.compare`. The EKF is a compact stand-in for
+`robot_localization`: it takes the sensor-to-state wiring and every covariance from
+`ekf.yaml` and `fusion.launch.py`, and gyro noise from the URDF.
+
+| estimator | ATE RMSE | final error | drift | final yaw error |
+|---|---|---|---|---|
+| wheel odometry only | 0.761 m | 1.588 m | 7.6 % | 22.7° |
+| EKF: wheel + IMU | 0.138 m | 0.149 m | 0.7 % | 0.0° |
+| EKF: wheel + IMU + LiDAR | 0.134 m | 0.146 m | 0.7 % | 0.0° |
+
+![Error vs time](docs/demo/fusion_vs_slip.png)
+
+Each slip burst (shaded) knocks raw wheel odometry off course, and the error compounds to
+1.6 m. The EKF follows the gyro, whose R is 50× smaller than the wheels' yaw-rate R, so heading
+never drifts. What remains is distance overcounted while slipping. In this stand-in the
+differential LiDAR term carries a large converted covariance and adds little; the Gazebo runs
+with rf2o are where its contribution is measured (`evaluate_bag`).
+
+<details><summary>Unit tests + console output</summary>
+
+![Run log](docs/demo/run_log.png)
+
+</details>
+
+Reproduce with `pip install numpy matplotlib pillow && python3 demo/fusion_sim.py`.
+
+<!-- Gazebo slot: add an RViz/PlotJuggler screen recording of `ros2 launch amr_fusion fusion.launch.py`
+     and the evaluate_bag table from a recorded run (docs/demo/gazebo_run.gif) here. -->
+
+The picture below is a drawn **illustration** of the intended workstation layout, not a screenshot:
+
+![Workstation screen (illustration)](docs/screen_layout.png)
 
 ## Why fuse?
 
