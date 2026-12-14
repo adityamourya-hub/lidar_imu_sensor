@@ -6,6 +6,21 @@ Everything runs in Gazebo simulation with a simulated slip injector, so the "whe
 
 **Stack:** ROS 2 Jazzy · robot_localization (EKF) · TF2 · rf2o_laser_odometry · rosbag2 (MCAP) · PlotJuggler · Python.
 
+**Start here:** [Offline demo and metrics](#demo-wheels-slip-the-fused-estimate-holds) · [ROS 2 setup](#getting-started) · [EKF tuning by replay](#tune-by-replaying-the-same-data)
+
+### Quick demo (no ROS installation required)
+
+```bash
+git clone https://github.com/adityamourya-hub/lidar_imu_sensor.git
+cd lidar_imu_sensor
+python3 -m venv .venv
+source .venv/bin/activate
+pip install numpy matplotlib pillow
+python3 demo/fusion_sim.py
+```
+
+This runs the offline Python experiment, not Gazebo or physical hardware. See the demo below for the documented limitations.
+
 ## Demo: wheels slip, the fused estimate holds
 
 ![Fusion run](docs/demo/fusion_run.gif)
