@@ -1,5 +1,10 @@
 # LiDAR–IMU Sensor Fusion for Drift-Free Odometry
 
+<!-- portfolio-context -->
+**Research track — Perception.** Multisensor state estimation and localization under imperfect measurements. [Research index](https://github.com/adityamourya-hub).
+<!-- /portfolio-context -->
+
+
 A ROS 2 experiment in sensor fusion: fuse wheel odometry, IMU and LiDAR scan-matching with an EKF (`robot_localization`) so the robot keeps an accurate pose **even when the wheels slip** — the classic failure mode where odometry reports motion that never happened.
 
 Everything runs in Gazebo simulation with a simulated slip injector, so the "wheels lie" scenario is reproducible on demand.
