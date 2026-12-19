@@ -157,7 +157,7 @@ A diagram of this matrix is in [`docs/sensor_state_matrix.png`](docs/sensor_stat
 
 ---
 
-## How professionals build this
+
 
 | Area | This repo | Production practice |
 |---|---|---|
@@ -285,39 +285,7 @@ cd robot_ws/src/amr_fusion && python3 -m pytest -q test/   # 10 passed (re-check
 
 ---
 
-## Status, limits and roadmap
-
-**Works:** slip model, relays, metrics and replay tooling; offline experiment reproduced; full Gazebo launch.
-
-**Honest limits**
-
-- The published numbers come from the offline stand-in EKF; Gazebo `evaluate_bag` tables are still to be added.
-- rf2o needs texture; featureless corridors degrade it.
-- A single-hypothesis EKF can still be pulled by a gross LiDAR jump before gating rejects it.
-- No gyro bias state, so slow yaw drift is bounded only by LiDAR.
-- All values are simulated; real MEMS IMUs have worse bias than Gazebo's model, so covariances would need re-tuning on hardware.
-
-**Roadmap (in order)**
-
-1. Add a recorded Gazebo run and its `evaluate_bag` table and plot to this README.
-2. Add relative pose error (RPE) next to ATE in `drift_metrics.py`.
-3. A parameter sweep script over `ekf.yaml` values using one bag, with a results table.
-4. Compare against a UKF (`ukf_node`) and a small factor-graph back-end on the same bags.
-5. Online slip detector: flag when wheel yaw rate and gyro disagree beyond a threshold.
-6. Run on the [micro-ROS rover](https://github.com/adityamourya-hub/microros-obstacle-rover) once it has encoders, with real MEMS IMU data.
-
 ---
-
-## Where to study each concept
-
-| Topic | Study |
-|---|---|
-| Probability, Gaussians, covariance, Bayes | Handbook ch. 2.5 |
-| State-space models, Kalman filter, EKF/UKF | Handbook ch. 8; *Probabilistic Robotics* ch. 3 |
-| IMU drift, sensor calibration, time sync | Handbook ch. 6 |
-| Scan matching, LiDAR odometry | Handbook ch. 9.3 |
-| Evaluation metrics (ATE/RPE) | Handbook ch. 18.3 |
-| robot_localization configuration | [robot_localization docs](https://docs.ros.org/en/jazzy/p/robot_localization/) |
 
 ## Related projects
 
