@@ -1,4 +1,17 @@
-# LiDAR–IMU Sensor Fusion for Drift-Free Odometry
+# LiDAR–IMU odometry and indoor rover control
+
+Two experiments share a differential-drive platform model. The ROS 2 experiment below estimates motion under wheel slip. The [Raspberry Pi rover](rover/README.md) chooses motor commands directly from incoming RPLIDAR points. Its four non-encoder motors supply no wheel odometry to the EKF.
+
+| [Raspberry Pi 5](https://commons.wikimedia.org/wiki/File:Raspberry_Pi_5_Board.jpg) | [Raspberry Pi rover reference](https://commons.wikimedia.org/wiki/File:RaspberryPI_three-wheeled_robot_-_back.jpg) |
+|:---:|:---:|
+| <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Raspberry_Pi_5_Board.jpg/960px-Raspberry_Pi_5_Board.jpg" height="185" alt="Raspberry Pi 5 board"> | <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/RaspberryPI_three-wheeled_robot_-_back.jpg/500px-RaspberryPI_three-wheeled_robot_-_back.jpg" height="185" alt="Rear view of a three-wheel Pi 3 robot"> |
+| SimonWaldherr | Valerio Bozzolan |
+
+Both photographs are displayed from Wikimedia Commons under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The three-wheel Pi 3 robot illustrates component mounting. The four-wheel C1 design here awaits hardware validation.
+
+**Try the controller** with `python3 rover/run.py` using standard Python. See [wiring, photos, live radar and bench tests](rover/README.md).
+
+## LiDAR–IMU fusion under wheel slip
 
 <!-- portfolio-context -->
 **Research track — Perception.** Multisensor state estimation and localization under imperfect measurements. [Research index](https://github.com/adityamourya-hub).
@@ -14,9 +27,9 @@ A reproducible slip injector corrupts the wheel data on demand, every run is rec
 |---|---|
 | **Robot type** | Differential-drive AMR (same robot and world as [exploration_amr](https://github.com/adityamourya-hub/exploration_amr)) |
 | **Robotics layers covered** | Sensor modelling · fault injection · Kalman filtering · covariance tuning · TF ownership · data recording · quantitative evaluation |
-| **Status** | Fusion core tested (10/10 tests); offline experiment reproduced; Gazebo pipeline and replay tooling complete. See [Status](#status-limits-and-roadmap) |
+| **Status** | Fusion core tested (10/10 tests); offline experiment reproduced; Gazebo pipeline and replay tooling complete. See [verification](#testing-and-verification) |
 
-**Contents:** [Quick demo](#quick-demo-no-ros-needed) · [Results](#results-wheels-slip-the-fused-estimate-holds) · [Concepts](#robotics-concepts-in-this-project) · [Architecture](#architecture) · [How the EKF is wired](#how-the-ekf-is-wired) · [How it's done in industry](#how-professionals-build-this) · [Getting started](#getting-started) · [Tuning by replay](#tune-by-replaying-the-same-data) · [Roadmap](#status-limits-and-roadmap)
+**Contents:** [Quick demo](#quick-demo-no-ros-needed) · [Results](#results-wheels-slip-the-fused-estimate-holds) · [Concepts](#robotics-concepts-in-this-project) · [Architecture](#architecture) · [How the EKF is wired](#how-the-ekf-is-wired) · [How it's done in industry](#how-professionals-build-this) · [Getting started](#getting-started) · [Tuning by replay](#tune-by-replaying-the-same-data) · [Rover](rover/README.md)
 
 ---
 
@@ -158,6 +171,8 @@ A diagram of this matrix is in [`docs/sensor_state_matrix.png`](docs/sensor_stat
 ---
 
 
+
+## How professionals build this
 
 | Area | This repo | Production practice |
 |---|---|---|
