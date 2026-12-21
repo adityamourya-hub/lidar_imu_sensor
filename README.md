@@ -2,7 +2,7 @@
 
 Two experiments share a differential-drive platform model. The ROS 2 experiment below estimates motion under wheel slip. The [Raspberry Pi rover](rover/README.md) chooses motor commands directly from incoming RPLIDAR points. Its four non-encoder motors supply no wheel odometry to the EKF.
 
-| [Raspberry Pi 5](https://commons.wikimedia.org/wiki/File:Raspberry_Pi_5_Board.jpg) | [Raspberry Pi rover reference](https://commons.wikimedia.org/wiki/File:RaspberryPI_three-wheeled_robot_-_back.jpg) |
+| [Raspberry Pi 5](https://commons.wikimedia.org/wiki/File:Raspberry_Pi_5_Board.jpg) | [Raspberry Pi rover ](https://commons.wikimedia.org/wiki/File:RaspberryPI_three-wheeled_robot_-_back.jpg) |
 |:---:|:---:|
 | <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Raspberry_Pi_5_Board.jpg/960px-Raspberry_Pi_5_Board.jpg" height="185" alt="Raspberry Pi 5 board"> | <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/RaspberryPI_three-wheeled_robot_-_back.jpg/500px-RaspberryPI_three-wheeled_robot_-_back.jpg" height="185" alt="Rear view of a three-wheel Pi 3 robot"> |
 
