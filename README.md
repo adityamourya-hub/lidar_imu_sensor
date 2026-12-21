@@ -5,9 +5,7 @@ Two experiments share a differential-drive platform model. The ROS 2 experiment 
 | [Raspberry Pi 5](https://commons.wikimedia.org/wiki/File:Raspberry_Pi_5_Board.jpg) | [Raspberry Pi rover reference](https://commons.wikimedia.org/wiki/File:RaspberryPI_three-wheeled_robot_-_back.jpg) |
 |:---:|:---:|
 | <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Raspberry_Pi_5_Board.jpg/960px-Raspberry_Pi_5_Board.jpg" height="185" alt="Raspberry Pi 5 board"> | <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/RaspberryPI_three-wheeled_robot_-_back.jpg/500px-RaspberryPI_three-wheeled_robot_-_back.jpg" height="185" alt="Rear view of a three-wheel Pi 3 robot"> |
-| SimonWaldherr | Valerio Bozzolan |
 
-Both photographs are displayed from Wikimedia Commons under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The three-wheel Pi 3 robot illustrates component mounting. The four-wheel C1 design here awaits hardware validation.
 
 **Try the controller** with `python3 rover/run.py` using standard Python. See [wiring, photos, live radar and bench tests](rover/README.md).
 
