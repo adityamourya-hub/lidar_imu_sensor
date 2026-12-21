@@ -13,10 +13,6 @@ Both photographs are displayed from Wikimedia Commons under [CC BY-SA 4.0](https
 
 ## LiDAR–IMU fusion under wheel slip
 
-<!-- portfolio-context -->
-**Research track — Perception.** Multisensor state estimation and localization under imperfect measurements. [Research index](https://github.com/adityamourya-hub).
-<!-- /portfolio-context -->
-
 A ROS 2 experiment in **state estimation**: fuse wheel odometry, an IMU gyro and LiDAR scan-matching with an Extended Kalman Filter (`robot_localization`) so the robot keeps an accurate pose **even when its wheels slip**. Slip is the classic failure where the encoders report motion that never happened.
 
 A reproducible slip injector corrupts the wheel data on demand, every run is recorded to a rosbag, and every estimator is scored against ground truth. Filter tuning is done by **replaying the same bag** with a changed config, so any change in the score comes from the config alone.
